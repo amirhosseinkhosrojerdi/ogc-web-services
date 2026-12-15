@@ -1,0 +1,2 @@
+# SLD styles are XML, not Scheme
+*.sld linguist-language=XML
