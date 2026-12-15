@@ -1,0 +1,17 @@
+[project]
+name = "ogcws"
+version = "1.0.0"
+description = "Worked examples of OGC web services (WMS, WMTS, WFS, OGC API - Features) with Python and GeoServer"
+requires-python = ">=3.10"
+dependencies = []
+
+[project.optional-dependencies]
+notebooks = ["owslib>=0.31", "requests>=2.32", "matplotlib>=3.9", "pillow>=10", "jupyterlab>=4.2"]
+dev = ["pytest>=8"]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["ogcws"]

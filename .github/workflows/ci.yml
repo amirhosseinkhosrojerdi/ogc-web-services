@@ -1,0 +1,30 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  unit-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - run: pip install -e ".[dev]"
+      - run: pytest -q
+
+  geoserver:
+    # Starts PostGIS + GeoServer, publishes the layers and runs the WFS notebook against them.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - run: pip install -e ".[notebooks,dev]" nbmake
+      - run: docker compose -f geoserver/docker-compose.yml up -d
+      - run: python geoserver/publish.py
+      - run: pytest --nbmake notebooks/03_wfs.ipynb

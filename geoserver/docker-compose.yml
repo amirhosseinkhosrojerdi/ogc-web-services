@@ -1,0 +1,25 @@
+# PostGIS with the air-quality database + GeoServer that publishes it as WMS/WFS/WCS/WMTS.
+# Data and schema come from https://github.com/amirhosseinkhosrojerdi/spatial-database-design
+services:
+  db:
+    image: postgis/postgis:16-3.4
+    environment:
+      POSTGRES_DB: airquality
+      POSTGRES_PASSWORD: postgres        # local demo only
+    volumes:
+      - ./sql:/sql:ro
+      - ./init-db.sh:/docker-entrypoint-initdb.d/10-init.sh:ro
+    ports: ["${DB_PORT:-5433}:5432"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d airquality"]
+      interval: 3s
+      retries: 20
+
+  geoserver:
+    image: docker.osgeo.org/geoserver:2.27.2
+    environment:
+      SKIP_DEMO_DATA: "true"
+      CORS_ENABLED: "true"
+    ports: ["${GEOSERVER_PORT:-8080}:8080"]
+    depends_on:
+      db: { condition: service_healthy }
